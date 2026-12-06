@@ -1,0 +1,21 @@
+# local browser automation / test caches
+.playwright-cli/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# archives / temp downloads (not part of the deliverable)
+*.zip
+course_w1_04.txt
+starter.zip
+
+# local logs
+*.log

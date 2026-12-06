@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小工 · 工程心理学学习助手</title>
+<style>
+  :root {
+    --navy: #0D2B5C;
+    --navy-2: #163d78;
+    --gold: #C8A44A;
+    --gold-soft: #f3e7c8;
+    --bg: #f5f7fa;
+    --panel: #ffffff;
+    --text: #253047;
+    --muted: #6f7b90;
+    --line: #dfe5ee;
+    --red: #b3261e;
+    --red-bg: #fdecea;
+    --green: #1e7b45;
+    --green-bg: #e8f5ee;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 3px solid #8ab4f8;
+    outline-offset: 2px;
+  }
+
+  .app-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand-mark {
+    width: 40px; height: 40px; flex: 0 0 auto;
+    border-radius: 12px;
+    background: var(--gold);
+    color: var(--navy);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 19px;
+    letter-spacing: -1px;
+  }
+  .brand-text { flex: 1; min-width: 0; }
+  .brand-text h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+  .brand-text p { margin: 2px 0 0; font-size: 12px; color: #c9d6ef; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .version-badge {
+    font-size: 11px;
+    border: 1px solid #6f88b4;
+    color: #dce6f8;
+    border-radius: 99px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: #fff;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.08); }
+
+  .privacy-bar {
+    background: #fff8e6;
+    border-bottom: 1px solid #efe0b8;
+    color: #6b5416;
+    font-size: 12.5px;
+    padding: 8px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+  .privacy-bar b { color: #4d3b0c; }
+  .link-btn {
+    background: none; border: 0; padding: 0;
+    color: #7a5b0d; text-decoration: underline;
+    font-size: 12.5px;
+  }
+
+  .chat-scroll {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 18px 18px 180px;
+  }
+  .welcome h2 {
+    margin: 18px 0 6px;
+    color: var(--navy);
+    font-size: 24px;
+    line-height: 1.35;
+  }
+  .welcome .lead { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+  .scope {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 12.5px;
+    color: var(--navy-2);
+    margin-bottom: 18px;
+  }
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 10px 0 18px;
+  }
+  .task-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 14px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color .15s, transform .15s;
+  }
+  .task-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .task-card .icon { font-size: 20px; }
+  .task-card h3 { margin: 0; font-size: 14.5px; color: var(--navy); }
+  .task-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .task-card .example {
+    margin-top: 4px; font-size: 12px; color: var(--navy-2);
+    background: #f4f7fc; border-radius: 8px; padding: 6px 8px;
+  }
+  .tip {
+    font-size: 12.5px; color: var(--muted);
+    background: var(--panel); border-left: 3px solid var(--gold);
+    padding: 8px 12px; border-radius: 6px;
+  }
+
+  .msg-row { display: flex; gap: 8px; margin: 14px 0; align-items: flex-start; }
+  .msg-row.user { flex-direction: row-reverse; }
+  .avatar {
+    width: 30px; height: 30px; flex: 0 0 auto;
+    border-radius: 9px; display: grid; place-items: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .avatar.bot { background: var(--gold); color: var(--navy); }
+  .avatar.user { background: var(--navy); color: #fff; }
+  .bubble {
+    max-width: calc(100% - 50px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14.5px;
+    overflow-wrap: anywhere;
+  }
+  .user .bubble {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .bubble .meta {
+    margin-top: 6px; font-size: 11.5px; color: var(--muted);
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .user .bubble .meta { color: #c9d6ef; }
+  .bubble code {
+    background: #eef2f8; color: #13305c;
+    padding: 1px 5px; border-radius: 4px; font-size: .92em;
+  }
+  .bubble table { border-collapse: collapse; margin: 8px 0; font-size: 13px; width: 100%; }
+  .bubble th, .bubble td { border: 1px solid var(--line); padding: 4px 7px; text-align: left; }
+  .bubble th { background: #f4f6fa; }
+  .table-wrap { width: 100%; overflow-x: auto; margin: 6px 0; }
+  .table-wrap table { margin: 0; min-width: 420px; }
+  .md-h { font-weight: 700; color: var(--navy); margin: 8px 0 2px; }
+  .md-li { margin: 2px 0 2px 2px; }
+
+  .source-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 8px; padding: 3px 9px;
+    border-radius: 99px; font-size: 11.5px;
+    background: var(--green-bg); color: var(--green);
+    border: 1px solid #c7e5d4;
+  }
+  .source-chip.missing {
+    background: #fff4e0; color: #8a5a00; border-color: #f0d9ae;
+  }
+  .waiting { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; }
+  .dots { display: inline-flex; gap: 3px; }
+  .dots i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+    animation: pulse 1.2s infinite ease-in-out;
+  }
+  .dots i:nth-child(2) { animation-delay: .15s; }
+  .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes pulse { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .dots i { animation: none; opacity: 1; }
+    .task-card { transition: none; }
+  }
+
+  .error-box {
+    background: var(--red-bg);
+    border: 1px solid #f3c4c0;
+    color: var(--red);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    max-width: calc(100% - 50px);
+  }
+  .error-box .actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-small {
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    border-radius: 7px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+  }
+  .btn-small:hover { background: rgba(0,0,0,.05); }
+  .copy-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+  }
+
+  .composer {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(245,247,250,.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px 12px;
+    z-index: 30;
+  }
+  .composer-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .input-wrap { flex: 1; position: relative; }
+  textarea {
+    width: 100%;
+    min-height: 54px; max-height: 150px;
+    resize: none;
+    padding: 9px 12px 22px;
+    border: 1.5px solid #c9d2e0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  textarea:focus { border-color: var(--navy-2); outline: none; }
+  .input-meta {
+    position: absolute; right: 10px; bottom: 5px;
+    font-size: 11px; color: var(--muted);
+    pointer-events: none;
+  }
+  #send {
+    background: var(--gold);
+    color: #3b2e0c;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 22px;
+    height: 54px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  #send:disabled { opacity: .55; cursor: not-allowed; }
+  .quick-row {
+    max-width: 900px; margin: 7px auto 0;
+    display: flex; gap: 6px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted);
+    align-items: center;
+  }
+  .quick-row button {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--navy-2);
+  }
+  .quick-row button:hover { border-color: var(--gold); }
+
+  dialog {
+    border: 0; border-radius: 16px;
+    max-width: 720px; width: calc(100% - 32px);
+    padding: 0; color: var(--text);
+    box-shadow: 0 20px 60px rgba(13,43,92,.25);
+  }
+  dialog::backdrop { background: rgba(13,43,92,.38); }
+  .dialog-head {
+    background: var(--navy); color: #fff;
+    padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .dialog-head h2 { margin: 0; font-size: 17px; }
+  .dialog-body { padding: 16px 20px 22px; max-height: 70vh; overflow: auto; font-size: 14px; }
+  .dialog-body h3 { color: var(--navy); font-size: 14.5px; margin: 16px 0 6px; }
+  .dialog-body ul { margin: 4px 0; padding-left: 20px; }
+  .dialog-body li { margin: 3px 0; }
+  .dialog-body .note { background: #f4f7fc; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+
+  .progress-btn span {
+    display: inline-block; margin-left: 4px; padding: 0 6px;
+    border-radius: 99px; background: var(--gold); color: var(--navy);
+    font-size: 11px; font-weight: 800;
+  }
+  .progress-bar { height: 10px; background: #e6ecf5; border-radius: 99px; overflow: hidden; margin: 8px 0 12px; }
+  .progress-bar i { display: block; height: 100%; background: var(--gold); transition: width .3s; }
+  .progress-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .progress-chip { border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; background: #fff; font-size: 11.5px; }
+  .progress-chip.covered { border-color: var(--gold); background: #fffdf7; }
+  .progress-chip b { display: block; color: var(--navy); font-size: 12.5px; margin-bottom: 2px; }
+  .progress-chip span { color: var(--muted); }
+  .progress-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 6px 0 12px; }
+  .progress-stats b { color: var(--navy); }
+  .progress-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-outline {
+    background: #fff; border: 1px solid var(--line); color: var(--navy);
+    border-radius: 8px; padding: 5px 12px; font-size: 13px;
+  }
+  .btn-outline.danger { color: var(--red); border-color: #f3c4c0; }
+
+  @media (max-width: 720px) {
+    .task-grid { grid-template-columns: 1fr; }
+    .chat-scroll { padding: 12px 12px 190px; }
+    .brand-text p { display: none; }
+    .version-badge { display: none; }
+    .privacy-bar { font-size: 11.5px; padding: 7px 12px; }
+    .composer { padding: 8px 10px 10px; }
+    #send { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand-mark" aria-hidden="true">工</div>
+  <div class="brand-text">
+    <h1>小工 · 工程心理学学习助手</h1>
+    <p>W01–W10 课程知识卡 · 深挖 W03–W04 信号检测论</p>
+  </div>
+  <div class="header-actions">
+    <span class="version-badge" id="verBadge">v1</span>
+    <button class="btn-ghost progress-btn" id="progressBtn" type="button" title="查看本机记录的学习进度">进度 <span id="progressBadge">0/10</span></button>
+    <button class="btn-ghost" id="resetBtn" type="button" title="清空当前对话，开始新的对话">新对话</button>
+  </div>
+</header>
+
+<div class="privacy-bar">
+  <span>🔒 对话会记录在课程服务器上，仅用于作业评估。请<b>不要输入姓名、学号、手机号</b>；回答由 AI 生成，可能出错，请对照课件核实。</span>
+  <button class="link-btn" id="designBtn" type="button">设计与隐私说明</button>
+</div>
+
+<main class="chat-scroll" id="chatScroll">
+  <section class="welcome" id="welcome">
+    <h2>你好，我是小工。<br>陪你把这门课学明白，而不是替你交作业。</h2>
+    <p class="lead">我按「结论 → 要点 → 出处」回答，默认不超过 300 字。你可以拿概念来问、拿作业思路来让我挑漏洞，或让我考你。</p>
+    <div class="scope">知识范围：W01–W10 十张知识卡 · 深挖 W03–W04 信号检测论（SDT）</div>
+
+    <div class="task-grid">
+      <button class="task-card" type="button" data-prompt="d′ 和 c 到底有什么区别？用一个雷达操作员的例子说明。">
+        <span class="icon" aria-hidden="true">💡</span>
+        <h3>概念解释</h3>
+        <p>把定义、公式和生活例子一次讲清。</p>
+        <span class="example">试试：d′ 和 c 有什么区别？</span>
+      </button>
+      <button class="task-card" type="button" data-prompt="我想用声呐做 SDT 作业：信号是窄带线谱，噪音是海洋散斑，先验概率可调。这个设计有什么漏洞？">
+        <span class="icon" aria-hidden="true">🧭</span>
+        <h3>作业思路检查</h3>
+        <p>复述你的方案，指出最关键的 1–2 个漏洞。</p>
+        <span class="example">试试：我这个 SDT 场景设计合理吗？</span>
+      </button>
+      <button class="task-card" type="button" data-prompt="考我信号检测论，一次只出一题，我答完你再点评。">
+        <span class="icon" aria-hidden="true">📝</span>
+        <h3>考前自测</h3>
+        <p>一次一题，按参考答案点评，不直接给答案。</p>
+        <span class="example">试试：考我 3 道 SDT 的题</span>
+      </button>
+    </div>
+
+    <div class="tip">小提示：说「详细讲」会展开；说「出处」会只列来源；遇到没讲过的问题，我会直接说「课程材料里没有」，不编。</div>
+  </section>
+
+  <section id="messages" aria-live="polite" aria-label="对话记录"></section>
+</main>
+
+<footer class="composer">
+  <div class="composer-inner">
+    <div class="input-wrap">
+      <textarea id="q" rows="2" maxlength="8000" placeholder="问一个工程心理学的问题，如：为什么 ICU 报警会被忽视？（Enter 发送，Shift+Enter 换行）" aria-label="输入问题"></textarea>
+      <span class="input-meta" id="counter">0 / 8000</span>
+    </div>
+    <button id="send" type="button">发送</button>
+  </div>
+  <div class="quick-row" id="quickRow">
+    <span>常用：</span>
+    <button type="button" data-prompt="为什么 ICU 的报警会被护士忽视？用信号检测论解释。">ICU 报警</button>
+    <button type="button" data-prompt="用最通俗的话解释 ROC 曲线，以及 AUC 为什么不受判定标准影响。">ROC / AUC</button>
+    <button type="button" data-prompt="警戒衰退到底是 d′ 下降还是标准变严？有哪些工程对策？">警戒衰退</button>
+    <button type="button" data-prompt="SDT 和机器学习混淆矩阵怎么对应？">SDT × ML</button>
+  </div>
+</footer>
+
+<dialog id="designDialog" aria-labelledby="designTitle">
+  <div class="dialog-head">
+    <h2 id="designTitle">设计与隐私说明</h2>
+    <button class="btn-ghost" id="closeDesign" type="button">关闭</button>
+  </div>
+  <div class="dialog-body">
+    <p class="note">这一页既是学习工具，也是作业三「网页与交互」的答卷。下面每条人因设计原则，都对应界面上的一个具体做法。</p>
+
+    <h3>1. 系统状态可见（Visibility of system status）</h3>
+    <ul>
+      <li>等待回答时显示「正在查知识卡…」+ 已用秒数 + 动态圆点，而不是空白。</li>
+      <li>发送按钮在请求期间禁用；回答下方显示用时和今日剩余调用次数。</li>
+      <li>页头显示当前提示词版本（v1 / v2），方便对照评测结果。</li>
+    </ul>
+
+    <h3>2. 出错预防与恢复（Error prevention & recovery）</h3>
+    <ul>
+      <li>输入框实时显示 0/8000 字数；超过单条上限会被 maxlength 拦住。</li>
+      <li>失败时不清空输入草稿，错误气泡里给「重试」和「新对话」两个出口。</li>
+      <li>错误按原因分开提示：项目码、额度、限流、提示词过长、断网，而不是统一「出错了」。</li>
+    </ul>
+
+    <h3>3. 识别优于回忆（Recognition rather than recall）</h3>
+    <ul>
+      <li>首页三张任务卡 + 底部常用问题，把「能问什么」摆出来。</li>
+      <li>每条回答都抽取出处，做成绿色「出处」标签；没有出处时显示黄色提醒。</li>
+      <li>多轮对话保留在页面上，不需要用户记住上文。</li>
+    </ul>
+
+    <h3>4. 降低记忆与认知负荷</h3>
+    <ul>
+      <li>人设要求「结论先行、2–4 点、默认 300 字」，减少一次性信息量。</li>
+      <li>只把最近 6 轮发给模型（KEEP_TURNS），既控制 token，也减少上下文干扰。</li>
+      <li>公式题要求写公式 → 代入 → 结果 → 含义，按固定结构降低理解成本。</li>
+    </ul>
+
+    <h3>5. 一致性与映射（Consistency & mapping）</h3>
+    <ul>
+      <li>Enter 发送、Shift+Enter 换行，与常见聊天工具一致；发送按钮固定在右下。</li>
+      <li>深蓝=用户、白底金边=智能体、红色=错误、绿色=出处，颜色语义全页一致。</li>
+      <li>页头「工」字标记与课程配色（深蓝 + 金）一致，降低陌生感。</li>
+    </ul>
+
+    <h3>6. 隐私与知情同意</h3>
+    <ul>
+      <li>顶部常驻提示：对话会记录在课程服务器，仅用于作业评估；不要输入姓名、学号、手机号。</li>
+      <li>前端只保存公开的 6 位项目码；下载密钥和任何 API key 都不在网页里。</li>
+      <li>「新对话」可随时清空页面上的对话；刷新页面也会清空本地上下文。</li>
+    </ul>
+
+    <h3>7. 可访问性与用户控制</h3>
+    <ul>
+      <li>消息区使用 aria-live，键盘可完成全部操作，焦点有可见轮廓。</li>
+      <li>尊重 prefers-reduced-motion，关闭等待动画；正文对比度满足阅读需要。</li>
+      <li>用户可随时「新对话」、复制回答、打开本说明；智能体不主动索取个人信息。</li>
+    </ul>
+
+    <h3>8. 按问题检索知识卡</h3>
+    <ul>
+      <li>每次提问先用关键词匹配 W01–W10 的知识卡，只把最相关的 1–3 张（SDT 题再加深挖技能）拼进系统提示词；没有命中才回退全部。</li>
+      <li>好处：减少无关信息干扰、降低 token；页面上仍能看到「本轮加载了哪几周」。</li>
+      <li>代价：问法太模糊时可能只命中一部分卡，所以检索失败会自动回退，智能体也会说明「这一周本轮没加载」。</li>
+    </ul>
+
+    <h3>9. 学习进度记忆（只存本机）</h3>
+    <ul>
+      <li>localStorage 记录「问过哪几周、各几次、自测几轮」，页头徽标显示已覆盖周数。</li>
+      <li>进度摘要会附在系统提示末尾，用户问「我学到哪 / 复习什么」时，智能体优先推荐未覆盖周次。</li>
+      <li>不采集姓名学号，不上传进度；「清除本机进度」只删本地记录，不影响服务器日志。</li>
+    </ul>
+
+    <p class="note" style="margin-top:14px">数据流向：你的浏览器 → 课程代理（/api/hw3/chat）→ DeepSeek → 返回回答；代理按项目码、版本、会话编号记录问题、回答、用时与 token。老师/助教可核对原始回答与标签。</p>
+  </div>
+</dialog>
+
+<dialog id="progressDialog" aria-labelledby="progressTitle">
+  <div class="dialog-head">
+    <h2 id="progressTitle">学习进度（只存在本机）</h2>
+    <button class="btn-ghost" id="closeProgress" type="button">关闭</button>
+  </div>
+  <div class="dialog-body">
+    <p class="note">进度存在这台设备的浏览器 localStorage 里，不上传服务器；换设备或清浏览器数据会丢。它只记录“问过哪几周”，不代表已经掌握。</p>
+    <div class="progress-bar"><i id="progressFill" style="width:0%"></i></div>
+    <div class="progress-stats">
+      <span>已覆盖 <b id="pCovered">0</b> / 10 周</span>
+      <span>累计提问 <b id="pAsked">0</b> 次</span>
+      <span>自测 <b id="pQuiz">0</b> 轮</span>
+    </div>
+    <div class="progress-grid" id="progressGrid"></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0">规则：一次提问命中哪张知识卡，就记哪一周；说「考我 / 自测 / 出题」额外记一轮。点「清除」只删本机记录，不影响服务器日志。</p>
+    <div class="progress-actions">
+      <button class="btn-outline danger" id="clearProgress" type="button">清除本机进度</button>
+      <button class="btn-outline" id="closeProgress2" type="button">知道了</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="agent.js"></script>
+<script src="chat.js"></script>
+<script>
+(function () {
+  var chatScroll = document.getElementById('chatScroll');
+  var messagesEl = document.getElementById('messages');
+  var welcome = document.getElementById('welcome');
+  var q = document.getElementById('q');
+  var sendBtn = document.getElementById('send');
+  var counter = document.getElementById('counter');
+  var verBadge = document.getElementById('verBadge');
+
+  var messages = [];
+  var session = newSession();
+  var pending = false;
+  var lastUserText = '';
+
+  // ───────── 学习进度（localStorage，只记录“问过哪几周”，不上传）─────────
+  var PROGRESS_KEY = 'engpsy-progress-v1';
+
+  function defaultProgress() { return { weeks: {}, asked: 0, quiz: 0, updatedAt: 0 }; }
+  function loadProgress() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+      if (p && typeof p === 'object' && p.weeks) return p;
+    } catch (e) {}
+    return defaultProgress();
+  }
+  var progress = loadProgress();
+
+  function saveProgress() {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {}
+  }
+  function allIds() {
+    return (window.CARD_TITLES || []).map(function (c) { return c.id; });
+  }
+  function coveredIds() {
+    return Object.keys(progress.weeks)
+      .filter(function (id) { return progress.weeks[id] && progress.weeks[id].count > 0; })
+      .sort();
+  }
+  function updateProgressBadge() {
+    var badge = document.getElementById('progressBadge');
+    if (badge) badge.textContent = coveredIds().length + '/10';
+  }
+  function recordProgress(text) {
+    var ids = (typeof window.matchCards === 'function') ? window.matchCards(text) : [];
+    var known = allIds();
+    ids.forEach(function (id) {
+      if (known.indexOf(id) < 0) return;
+      var w = progress.weeks[id] || { count: 0, last: 0 };
+      w.count += 1; w.last = Date.now();
+      progress.weeks[id] = w;
+    });
+    progress.asked = (progress.asked || 0) + 1;
+    if (/考我|自测|出题|测一测|quiz|考考/.test(text)) progress.quiz = (progress.quiz || 0) + 1;
+    progress.updatedAt = Date.now();
+    saveProgress();
+    updateProgressBadge();
+  }
+  function renderProgress() {
+    var ids = coveredIds();
+    document.getElementById('pCovered').textContent = ids.length;
+    document.getElementById('pAsked').textContent = progress.asked || 0;
+    document.getElementById('pQuiz').textContent = progress.quiz || 0;
+    document.getElementById('progressFill').style.width = (ids.length / 10 * 100) + '%';
+    var grid = document.getElementById('progressGrid');
+    grid.innerHTML = '';
+    (window.CARD_TITLES || []).forEach(function (c) {
+      var w = progress.weeks[c.id] || { count: 0 };
+      var d = document.createElement('div');
+      d.className = 'progress-chip' + (w.count ? ' covered' : '');
+      d.innerHTML = '<b>' + esc(c.id) + '</b><span>' + esc(c.title) + '<br>' +
+        (w.count ? '问过 ' + w.count + ' 次' : '未问过') + '</span>';
+      grid.appendChild(d);
+    });
+  }
+
+  // chat.js 会在每次请求时调用它，把本地进度附到系统提示末尾
+  window.getProgressPrompt = function () {
+    if (!progress.asked) return '';
+    var ids = coveredIds();
+    var missing = allIds().filter(function (id) { return ids.indexOf(id) < 0; });
+    return '# 学习者进度（仅存本机，不代表掌握程度）\n' +
+      '已覆盖：' + (ids.length ? ids.join('、') : '无') + '；未覆盖：' + (missing.length ? missing.join('、') : '无') + '。\n' +
+      '累计提问 ' + (progress.asked || 0) + ' 次，自测 ' + (progress.quiz || 0) + ' 轮。\n' +
+      '如果用户问「我学到哪了 / 接下来复习什么」，据此回答，优先推荐未覆盖的周次；不要假定已覆盖就一定掌握。';
+  };
+  updateProgressBadge();
+
+  verBadge.textContent = (window.CONFIG && CONFIG.VERSION) || 'v1';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function inlineFmt(s) {
+    return String(s)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  function splitRow(line) {
+    var s = String(line).trim();
+    if (s.charAt(0) === '|') s = s.slice(1);
+    if (s.charAt(s.length - 1) === '|') s = s.slice(0, -1);
+    var cells = s.split('|').map(function (c) { return c.trim(); });
+    while (cells.length && cells[0] === '') cells.shift();
+    while (cells.length && cells[cells.length - 1] === '') cells.pop();
+    return cells;
+  }
+
+  // 轻量 Markdown：粗体、行内代码、表格、标题、列表；先转义再解析，避免执行模型输出里的 HTML
+  function renderBody(text) {
+    var safe = esc(text);
+    var lines = safe.split('\n');
+    var out = [];
+    var i = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+      var next = lines[i + 1] || '';
+      var isTable = /^\s*\|/.test(line) &&
+        /\|/.test(next) &&
+        /^\s*\|?[\s:|-]*-{2,}[\s:|-]*\|?\s*$/.test(next);
+
+      if (isTable) {
+        var header = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) {
+          rows.push(splitRow(lines[i]));
+          i++;
+        }
+        var html = '<div class="table-wrap"><table><thead><tr>' +
+          header.map(function (c) { return '<th>' + inlineFmt(c) + '</th>'; }).join('') +
+          '</tr></thead><tbody>';
+        rows.forEach(function (r) {
+          while (r.length < header.length) r.push('');
+          html += '<tr>' + r.slice(0, header.length).map(function (c) { return '<td>' + inlineFmt(c) + '</td>'; }).join('') + '</tr>';
+        });
+        html += '</tbody></table></div>';
+        out.push(html);
+        continue;
+      }
+
+      if (/^#{1,4}\s+/.test(line)) {
+        out.push('<div class="md-h">' + inlineFmt(line.replace(/^#{1,4}\s+/, '')) + '</div>');
+        i++; continue;
+      }
+      if (/^\s*[-*]\s+/.test(line)) {
+        out.push('<div class="md-li">• ' + inlineFmt(line.replace(/^\s*[-*]\s+/, '')) + '</div>');
+        i++; continue;
+      }
+      if (/^\s*\d+[.、]\s+/.test(line)) {
+        out.push('<div class="md-li">' + inlineFmt(line) + '</div>');
+        i++; continue;
+      }
+
+      out.push(inlineFmt(line));
+      i++;
+    }
+
+    return out.join('<br>');
+  }
+
+  // 把回答拆成正文 + 出处；没有出处时给黄色提醒（人因：让“依据”可见）
+  function splitSource(text) {
+    var m = String(text || '').match(/【出处】([\s\S]*)$/);
+    if (!m) return { body: String(text || ''), source: '', hasSource: false };
+    return {
+      body: String(text || '').slice(0, m.index).replace(/\s+$/, ''),
+      source: m[1].trim(),
+      hasSource: true
+    };
+  }
+
+  function row(role, innerHtml, opts) {
+    opts = opts || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'msg-row ' + (role === 'user' ? 'user' : 'bot');
+    var avatar = document.createElement('div');
+    avatar.className = 'avatar ' + (role === 'user' ? 'user' : 'bot');
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = role === 'user' ? '我' : '工';
+    var bubble = document.createElement('div');
+    bubble.className = opts.error ? 'error-box' : 'bubble';
+    bubble.innerHTML = innerHtml;
+    wrap.appendChild(avatar);
+    wrap.appendChild(bubble);
+    messagesEl.appendChild(wrap);
+    chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+    return bubble;
+  }
+
+  function showWelcome(show) {
+    welcome.style.display = show ? '' : 'none';
+  }
+
+  function metaHtml(r) {
+    var parts = [];
+    if (r.latency_ms) parts.push('用时 ' + (r.latency_ms / 1000).toFixed(1) + ' 秒');
+    if (r.quota && typeof r.quota.calls_left === 'number') parts.push('今日剩余 ' + r.quota.calls_left + ' 次');
+    var picked = (typeof window.pickCards === 'function') ? window.pickCards(lastUserText) : [];
+    if (picked.length) parts.push('知识卡 ' + (picked.length === 10 ? '全量 10 张' : picked.join('·')));
+    parts.push('版本 ' + ((window.CONFIG && CONFIG.VERSION) || 'v3'));
+    return '<div class="meta">' + parts.join(' · ') + ' <button class="copy-btn" type="button">复制回答</button></div>';
+  }
+
+  function replyHtml(r) {
+    var sp = splitSource(r.reply);
+    var html = renderBody(sp.body);
+    if (sp.hasSource) {
+      html += '<div class="source-chip" title="回答标注的出处">📎 出处：' + esc(sp.source) + '</div>';
+    } else {
+      html += '<div class="source-chip missing" title="这条回答没有标注出处">⚠ 未标注出处，请对照课件核实</div>';
+    }
+    html += metaHtml(r);
+    return html;
+  }
+
+  function bindCopy(bubble, text) {
+    var btn = bubble.querySelector('.copy-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制回答'; }, 1500);
+        }).catch(function () { btn.textContent = '复制失败'; });
+      } else {
+        btn.textContent = '浏览器不支持复制';
+      }
+    });
+  }
+
+  function ask(text, isRetry) {
+    text = String(text || '').trim();
+    if (!text || pending) return;
+
+    showWelcome(false);
+    if (!isRetry) {
+      lastUserText = text;
+      messages.push({ role: 'user', content: text });
+      row('user', renderBody(text));
+    } else {
+      // 重试：界面上不重复加用户气泡，但记忆里要把这条问题补回来
+      messages.push({ role: 'user', content: text });
+    }
+
+    pending = true;
+    sendBtn.disabled = true;
+    var t0 = Date.now();
+    var waitBubble = row('bot', '<span class="waiting"><span class="dots"><i></i><i></i><i></i></span> 小工正在查知识卡… <span class="elapsed">0.0s</span></span>');
+    var timer = setInterval(function () {
+      var el = waitBubble.querySelector('.elapsed');
+      if (el) el.textContent = ((Date.now() - t0) / 1000).toFixed(1) + 's';
+    }, 100);
+
+    askAgent(messages, { session: session }).then(function (r) {
+      clearInterval(timer);
+      var sp = splitSource(r.reply);
+      messages.push({ role: 'assistant', content: r.reply });
+      waitBubble.className = 'bubble';
+      waitBubble.innerHTML = replyHtml(r);
+      bindCopy(waitBubble, sp.body + (sp.hasSource ? '\n【出处】' + sp.source : ''));
+      recordProgress(lastUserText);
+    }).catch(function (e) {
+      clearInterval(timer);
+      // 失败的提问从记忆里移除，避免下一轮把错误上下文发给模型
+      if (messages.length && messages[messages.length - 1].role === 'user') messages.pop();
+      var box = document.createElement('div');
+      box.className = 'error-box';
+      box.innerHTML = '<b>这次没答上来：</b> ' + esc(e.message) +
+        '<div class="actions"><button class="btn-small" type="button" data-act="retry">重试</button>' +
+        '<button class="btn-small" type="button" data-act="reset">新对话</button></div>' +
+        '<div class="meta" style="margin-top:6px">草稿还在输入框里，可以直接改一改再发。</div>';
+      waitBubble.replaceWith(box);
+      q.value = lastUserText;
+      q.dispatchEvent(new Event('input'));
+      box.querySelector('[data-act="retry"]').addEventListener('click', function () {
+        var wrap = box.parentElement;
+        if (wrap && wrap.classList && wrap.classList.contains('msg-row')) wrap.remove(); else box.remove();
+        ask(lastUserText, true);
+      });
+      box.querySelector('[data-act="reset"]').addEventListener('click', reset);
+    }).then(function () {
+      pending = false;
+      sendBtn.disabled = false;
+      q.focus();
+    });
+  }
+
+  function reset() {
+    messages = [];
+    lastUserText = '';
+    session = newSession();
+    messagesEl.innerHTML = '';
+    showWelcome(true);
+    q.value = '';
+    q.dispatchEvent(new Event('input'));
+    q.focus();
+  }
+
+  function submit() {
+    var text = q.value.trim();
+    if (!text) return;
+    q.value = '';
+    q.dispatchEvent(new Event('input'));
+    ask(text, false);
+  }
+
+  sendBtn.addEventListener('click', function (e) { e.preventDefault(); submit(); });
+
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      submit();
+    }
+  });
+  q.addEventListener('input', function () {
+    counter.textContent = q.value.length + ' / 8000';
+    q.style.height = 'auto';
+    q.style.height = Math.min(150, Math.max(54, q.scrollHeight)) + 'px';
+  });
+
+  document.querySelectorAll('[data-prompt]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = btn.getAttribute('data-prompt');
+      q.value = p;
+      q.dispatchEvent(new Event('input'));
+      submit();
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (messages.length && !confirm('确定清空当前对话？页面上的记录会消失（服务器日志仍保留）。')) return;
+    reset();
+  });
+
+  var dialog = document.getElementById('designDialog');
+  document.getElementById('designBtn').addEventListener('click', function () {
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+  });
+  document.getElementById('closeDesign').addEventListener('click', function () {
+    if (dialog.close) dialog.close(); else dialog.removeAttribute('open');
+  });
+
+  var progressDialog = document.getElementById('progressDialog');
+  function openProgress() {
+    renderProgress();
+    if (progressDialog.showModal) progressDialog.showModal();
+    else progressDialog.setAttribute('open', '');
+  }
+  document.getElementById('progressBtn').addEventListener('click', openProgress);
+  document.getElementById('closeProgress').addEventListener('click', function () {
+    if (progressDialog.close) progressDialog.close(); else progressDialog.removeAttribute('open');
+  });
+  document.getElementById('closeProgress2').addEventListener('click', function () {
+    if (progressDialog.close) progressDialog.close(); else progressDialog.removeAttribute('open');
+  });
+  document.getElementById('clearProgress').addEventListener('click', function () {
+    if (!confirm('清除本机学习进度？只删这台浏览器里的记录，不影响服务器日志，也不影响对话。')) return;
+    progress = defaultProgress();
+    saveProgress();
+    updateProgressBadge();
+    renderProgress();
+  });
+
+  if (window.CONFIG && CONFIG.PROJECT === 'ABC234') {
+    showWelcome(false);
+    row('bot', '<span style="color:var(--red)">请先在 config.js 里把 PROJECT 改成你在 /hw3 页面得到的 6 位项目码。</span>');
+  }
+
+  q.focus();
+})();
+</script>
+</body>
+</html>
