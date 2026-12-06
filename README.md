@@ -181,9 +181,13 @@
 
 按 Dand 的决定，这次不找 5 名同学做 SUS/信任评分；不编造数据。方案仍留在 `docs/usability_plan.md`，以后要做可直接照表执行。
 
-### 部署到 GitHub Pages（+2）——**脚本已备好，待执行**
+### 部署到 GitHub Pages（+2）——**仓库已推送，Pages 待开启**
 
-`deploy/` 下有两套一键脚本，都会：检查必需文件 → `git init`/切分支 → 检查 git 身份 → 把 README 首行占位替换成 Pages URL → commit → 有 `gh` 就建公开仓库、push、开 Pages；没有 `gh` 就打印手动三步。脚本不含任何密钥。
+已完成的部分：公开仓库 `https://github.com/BNU-EngPsy-Fall26/TangYinuo-202411061055-hw3`（Public）已建好，`main` 分支已推上全部代码（含 `.nojekyll`，避免 Jekyll 处理静态资源）。
+
+还差一步（需在网页点一次）：仓库 **Settings → Pages → Source: Deploy from a branch → Branch: `main` / `/ (root)` → Save**，1–2 分钟后站点生效：`https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/`。
+
+`deploy/` 下另有两套一键脚本，供换仓库或重发时使用，都会：检查必需文件 → `git init`/切分支 → 检查 git 身份 → 把 README 首行占位替换成 Pages URL → commit → 有 `gh` 就建公开仓库、push、开 Pages；没有 `gh` 就打印手动三步。脚本不含任何密钥。
 
 ```powershell
 # 先干跑（不改任何东西）
@@ -198,7 +202,7 @@ bash deploy/deploy.sh --dry-run
 bash deploy/deploy.sh
 ```
 
-默认目标 `BNU-EngPsy-Fall26/TangYinuo-202411061055-hw3`，Pages URL `https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/`；换名用 `-RepoName` / `--repo`。详细前置条件与报错处理见 `deploy/README.md`。**我没有替你执行 push**，因为这是对外发布动作；干跑已验证脚本逻辑。
+默认目标 `BNU-EngPsy-Fall26/TangYinuo-202411061055-hw3`，Pages URL `https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/`；换名用 `-RepoName` / `--repo`。详细前置条件与报错处理见 `deploy/README.md`。本次已实际执行：`git init` → 2 次提交 → push 到 `main` → README 首行填公开链接；`deploy/` 脚本仍保留，供后续重发或换仓库使用。
 
 ### 其他有深度的设计（+2）——**两项都已实现**
 
