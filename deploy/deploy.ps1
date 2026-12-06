@@ -4,13 +4,13 @@
 # Usage:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File deploy\deploy.ps1 -DryRun
 #   powershell -NoProfile -ExecutionPolicy Bypass -File deploy\deploy.ps1
-#   powershell -NoProfile -ExecutionPolicy Bypass -File deploy\deploy.ps1 -RepoName engpsy-agent -Org BNU-EngPsy-Fall26
+#   powershell -NoProfile -ExecutionPolicy Bypass -File deploy\deploy.ps1 -RepoName TangYinuo-202411061055-hw3 -Org BNU-EngPsy-Fall26
 #
 # It never writes secrets. It only uses the public project code already in config.js.
 
 [CmdletBinding()]
 param(
-  [string]$RepoName = "engpsy-agent",
+  [string]$RepoName = "TangYinuo-202411061055-hw3",
   [string]$Org = "BNU-EngPsy-Fall26",
   [string]$Branch = "main",
   [string]$CommitMessage = "Homework 3: Engineering Psychology learning agent (v3)",

@@ -3,12 +3,12 @@
 # Usage:
 #   bash deploy/deploy.sh --dry-run
 #   bash deploy/deploy.sh
-#   ORG=BNU-EngPsy-Fall26 REPO_NAME=engpsy-agent bash deploy/deploy.sh
+#   ORG=BNU-EngPsy-Fall26 REPO_NAME=TangYinuo-202411061055-hw3 bash deploy/deploy.sh
 # It never writes secrets; only the public project code already in config.js.
 
 set -euo pipefail
 
-REPO_NAME="${REPO_NAME:-engpsy-agent}"
+REPO_NAME="${REPO_NAME:-TangYinuo-202411061055-hw3}"
 ORG="${ORG:-BNU-EngPsy-Fall26}"
 BRANCH="${BRANCH:-main}"
 COMMIT_MESSAGE="${COMMIT_MESSAGE:-Homework 3: Engineering Psychology learning agent (v3)}"

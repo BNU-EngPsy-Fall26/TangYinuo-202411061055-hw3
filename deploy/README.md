@@ -1,6 +1,6 @@
 # 部署到 GitHub Pages（脚本说明）
 
-目标：把 `engpsy-agent/` 作为仓库根，推到课程组织下的公开仓库，并开启 GitHub Pages。脚本**不会**写入任何密钥，只用 `config.js` 里已经公开的项目码。
+目标：把本目录作为仓库根，推到课程组织下的公开仓库 `TangYinuo-202411061055-hw3`，并开启 GitHub Pages。脚本**不会**写入任何密钥，只用 `config.js` 里已经公开的项目码。
 
 ## 前置条件
 
@@ -48,8 +48,8 @@ bash deploy/deploy.sh
 GIT_NAME="汤一诺" GIT_EMAIL="你的 GitHub 邮箱" bash deploy/deploy.sh
 ```
 
-默认目标：`BNU-EngPsy-Fall26/engpsy-agent`，分支 `main`，Pages URL：
-`https://bnu-engpsy-fall26.github.io/engpsy-agent/`
+默认目标：`BNU-EngPsy-Fall26/TangYinuo-202411061055-hw3`，分支 `main`，Pages URL：
+`https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/`
 
 换仓库名/组织：
 ```powershell
@@ -74,14 +74,14 @@ bash deploy/deploy.sh --repo my-agent --org BNU-EngPsy-Fall26
 
 ## 手动部署（没有 gh 时）
 
-1. 在 GitHub 组织下新建 **Public** 仓库 `engpsy-agent`（不要勾选 README，避免冲突）。
+1. 在 GitHub 组织下新建 **Public** 仓库 `TangYinuo-202411061055-hw3`（不要勾选 README，避免冲突）。
 2. 在本目录执行：
    ```bash
-   git remote add origin https://github.com/BNU-EngPsy-Fall26/engpsy-agent.git
+   git remote add origin https://github.com/BNU-EngPsy-Fall26/TangYinuo-202411061055-hw3.git
    git push -u origin main
    ```
 3. 仓库 Settings → Pages → Source：Deploy from a branch → `main` / `(root)` → Save。
-4. 等 1–2 分钟，打开 `https://bnu-engpsy-fall26.github.io/engpsy-agent/`；改完代码要 `Ctrl+F5` 强刷。
+4. 等 1–2 分钟，打开 `https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/`；改完代码要 `Ctrl+F5` 强刷。
 
 ## 常见问题
 
