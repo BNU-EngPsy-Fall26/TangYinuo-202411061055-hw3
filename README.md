@@ -1,6 +1,6 @@
 # 作业三：小工 · 工程心理学学习智能体
 
-> 公开链接（GitHub Pages，待部署）：DEPLOY_URL_PLACEHOLDER
+> 公开链接（GitHub Pages）：https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/
 > 项目码：`2FMA7W`（公开）。下载密钥不写进任何文件。
 > 本地运行：双击 `index.html`（需联网，调用课程代理）；测试台：双击 `eval.html`。
 
@@ -198,7 +198,7 @@ bash deploy/deploy.sh --dry-run
 bash deploy/deploy.sh
 ```
 
-默认目标 `BNU-EngPsy-Fall26/engpsy-agent`，Pages URL `https://bnu-engpsy-fall26.github.io/engpsy-agent/`；换名用 `-RepoName` / `--repo`。详细前置条件与报错处理见 `deploy/README.md`。**我没有替你执行 push**，因为这是对外发布动作；干跑已验证脚本逻辑。
+默认目标 `BNU-EngPsy-Fall26/TangYinuo-202411061055-hw3`，Pages URL `https://bnu-engpsy-fall26.github.io/TangYinuo-202411061055-hw3/`；换名用 `-RepoName` / `--repo`。详细前置条件与报错处理见 `deploy/README.md`。**我没有替你执行 push**，因为这是对外发布动作；干跑已验证脚本逻辑。
 
 ### 其他有深度的设计（+2）——**两项都已实现**
 
